@@ -1,0 +1,18 @@
+{
+  "g1": "#40543c",
+  "g2": "#3a4d36",
+  "g3": "#2f402c",
+  "dirt": "#5a3a2a",
+  "road": "#3a3436",
+  "line": "#f2c230",
+  "water": "#2a3a5c",
+  "wave": "#8fa8d6",
+  "ballast": "#5a5056",
+  "sleeper": "#4a2e24",
+  "rail": "#c9b07a",
+  "sky": "#1a0f1a",
+  "ambient": "#ffd0a8",
+  "ambientIntensity": 0.55,
+  "sun": "#ffb07a",
+  "sunIntensity": 0.5
+}
