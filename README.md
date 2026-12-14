@@ -6,17 +6,17 @@ Công cụ để xem thử model JSON (bản export) và màu map **trước khi
 
 ---
 
-## Bắt đầu nhanh (3 bước)
+## Bắt đầu nhanh
 
-1. **Giải nén** trước: chuột phải vào file `PH-Art-Preview.zip` → **Extract All…**. Mọi việc (chạy tool, sửa file màu, thêm model) đều làm trong **thư mục đã giải nén**.
-   > ⚠ Đừng mở hay sửa file ngay bên trong file zip: Windows chỉ lấy tạm đúng file đó ra một chỗ khác, nên tool không chạy và file bạn sửa **không bao giờ hiện** trên tool.
-2. Nháy đúp **`Start.bat`**. Một cửa sổ đen hiện ra, rồi trình duyệt tự mở trang xem.
-3. Xem xong thì **đóng cửa sổ đen** để tắt.
+Mở trang: **https://phihoangmagetech.github.io/PH-Art-Preview/** (nên dùng **Chrome** hoặc **Edge**). Không cần cài gì.
 
-> Windows có thể hỏi "Windows protected your PC": bấm **More info** → **Run anyway**.
-> Không cần cài gì thêm. Nên dùng **Chrome** hoặc **Edge**.
+Thêm, sửa hoặc xoá file:
 
-Trang **tự cập nhật** mỗi khi bạn thêm, sửa hoặc xoá file, nên không cần bấm tải lại.
+1. Thêm / sửa file `.json` trong `assets/<Bộ map>/` hoặc `Mau-Map-San-Co/` (trên máy rồi push, hoặc ngay trên GitHub: **Add file → Upload files**).
+2. Commit vào nhánh **`main`**.
+3. Đợi khoảng 1–2 phút: action **Update list.json** tự cập nhật danh sách file, rồi GitHub Pages deploy lại (xem ở tab **Actions** của repo).
+
+Trang đang mở **tự cập nhật** sau khi deploy xong (kiểm tra khoảng 30 giây một lần), hoặc bấm **Ctrl + F5**.
 
 ---
 
@@ -192,15 +192,12 @@ Viết sai thì trang báo ngay: trong tab **Xem model**, file màu có chấm *
 
 ---
 
-## Đưa lên web (deploy)
+## Cách trang chạy trên GitHub Pages
 
-Trên web không có `server.ps1`, nên trang đọc danh sách file từ **`list.json`** (cùng nội dung với `/list` của server). Trang tự chọn: chạy bằng `Start.bat` thì dùng `/list`, trên web thì dùng `list.json`.
-
-- **Netlify / Vercel:** trỏ vào thư mục này là xong — `netlify.toml` / `vercel.json` đã đặt build command `node build-list.mjs`, thư mục publish là `.`.
-- **GitHub Pages:** push lên nhánh `main`, vào *Settings → Pages → Source: GitHub Actions*. Workflow `.github/workflows/pages.yml` tự tạo `list.json` rồi deploy.
-- **Host tĩnh bất kỳ (upload tay):** chạy `node build-list.mjs` (hoặc `build-list.ps1` nếu không có Node) **mỗi khi thêm/xoá file** trong `assets` hoặc `Mau-Map-San-Co`, rồi upload cả thư mục.
-
-Trên bản web, trang kiểm tra lại `list.json` khoảng 30 giây một lần, nên deploy bản mới thì trang đang mở tự cập nhật.
+- GitHub Pages chỉ phục vụ file tĩnh, nên trang đọc danh sách file từ **`list.json`**.
+- `list.json` do `build-list.mjs` tạo ra. Action `.github/workflows/list.yml` chạy nó mỗi lần push thay đổi `assets/` hoặc `Mau-Map-San-Co/`, rồi tự commit `list.json` mới vào `main`.
+- Không cần sửa `list.json` bằng tay. Nếu muốn tạo lại trên máy: `node build-list.mjs`.
+- Action cần quyền ghi: *Settings → Actions → General → Workflow permissions* chọn **Read and write permissions**.
 
 ---
 
@@ -208,17 +205,8 @@ Trên bản web, trang kiểm tra lại `list.json` khoảng 30 giây một lầ
 
 | Vấn đề | Cách xử lý |
 |--------|------------|
-| Nháy đúp Start.bat không thấy gì, hoặc báo "mở từ bên trong file .zip" | Chưa giải nén: chuột phải file zip → **Extract All…**, rồi chạy `Start.bat` trong thư mục vừa giải nén. Nếu Windows chặn, bấm **More info** → **Run anyway** |
-| Sửa file màu / thêm file mà trang không đổi | Kiểm tra file đang sửa nằm trong **thư mục đã giải nén** (không phải trong file zip, không phải thư mục Temp). Mở file bằng File Explorer từ thư mục đó rồi sửa |
+| Push file mới mà trang không đổi | Vào tab **Actions**: đợi "Update list.json" và "pages build and deployment" chạy xong (dấu tích xanh), rồi bấm **Ctrl + F5**. Action báo lỗi quyền ghi: xem mục "Cách trang chạy trên GitHub Pages" |
 | Sửa file màu mà world trông y như cũ | Kiểm tra ô **Màu map** đang ở "Theo bộ map", và file màu nằm đúng thư mục bộ map, tên `PH-<Bộ map>-Colors.json`. Nếu vẫn vậy: màu trong file có thể đang giống màu map ngày thường. Thử đổi hẳn một màu (ví dụ `"g1": "#ff0000"`) để thấy trang có đổi không |
-| Trang đứng ở "Đang tải…" hoặc không cập nhật | Đóng cửa sổ đen, chạy lại `Start.bat`, rồi bấm **Ctrl + F5** trên trang |
+| Trang đứng ở "Đang tải…" hoặc báo không đọc được list.json | Có thể GitHub Pages đang deploy: đợi một lúc rồi bấm **Ctrl + F5** |
 | Đồ riêng của nhân vật không hiện | Tên sau `--` phải trùng tên nhân vật trong `Char-<Tên>`, và phải chọn đúng nhân vật đó ở ô "Nhân vật" |
 | Model hiện thành khối màu | Tên file chưa đúng mẫu, hoặc file đang lỗi (chấm đỏ). Xem tab Xem model |
-| Dùng máy Mac (không chạy được Start.bat) | Xem mục bên dưới |
-
-### Mở không cần Start.bat (Mac, hoặc máy chặn file .bat)
-
-1. Mở thẳng file `index.html` bằng Chrome.
-2. Bấm **Chọn thư mục…**, chọn cả thư mục **`PH-Art-Preview`** (để có luôn màu các map sẵn có), hoặc chỉ thư mục `assets`.
-
-Cách này **không tự cập nhật**: sửa file xong thì bấm **Tải lại** và chọn lại thư mục.

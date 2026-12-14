@@ -1,8 +1,0 @@
-{
-  "name": "ph-art-preview",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "build": "node build-list.mjs"
-  }
-}

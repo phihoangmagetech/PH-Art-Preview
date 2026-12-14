@@ -1,7 +1,0 @@
-{
-  "buildCommand": "node build-list.mjs",
-  "outputDirectory": ".",
-  "headers": [
-    { "source": "/(.*).json", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
-  ]
-}

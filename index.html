@@ -74,7 +74,7 @@
   </div>
   <label id="allSetsWrap" class="hide" title="Carousel có nhân vật của mọi bộ map, như trong game"><input type="checkbox" id="allSets"> Mọi bộ map</label>
   <label id="lockedWrap" class="hide" title="Nhân vật chưa mở khóa như trong game: một màu xám, có ổ khóa dưới bệ (nhân vật đang chọn luôn là đã mở)"><input type="checkbox" id="lockedLook"> Kiểu bị khóa</label>
-  <button id="reload" title="Đọc lại thư mục assets">Tải lại</button>
+  <button id="reload" title="Đọc lại các file trên GitHub Pages">Tải lại</button>
   <span id="status">Đang tải…</span>
 </header>
 <main>
@@ -91,11 +91,10 @@
       <div class="foot"><p class="name"></p><p class="sub"></p></div>
     </div>
     <div id="pickbox"><div>
-      Trang đang được mở trực tiếp từ file nên không tự đọc được thư mục.<br>
-      Cách dễ nhất: đóng trang này và chạy <b>Start.bat</b>.<br>
-      Hoặc bấm nút dưới đây rồi chọn cả thư mục <b>PH-Art-Preview</b> (có assets và các thư mục màu map),
-      hoặc chỉ thư mục <b>assets</b>.<br>
-      <small>Nếu đây là bản web: thiếu file <b>list.json</b> — chạy <code>node build-list.mjs</code> (hoặc <code>build-list.ps1</code>) rồi deploy lại.</small>
+      Không đọc được <b>list.json</b> (danh sách file trong assets).<br>
+      Kiểm tra tab <b>Actions</b> của repo: action "Update list.json" và "pages build and deployment" đã chạy xong chưa,
+      rồi bấm <b>Ctrl + F5</b>.<br>
+      Hoặc xem file trên máy: bấm nút dưới đây rồi chọn cả thư mục <b>PH-Art-Preview</b>, hoặc chỉ thư mục <b>assets</b>.
       <br><button id="pick">Chọn thư mục…</button>
       <input id="pickInput" type="file" webkitdirectory multiple class="hide">
     </div></div>
@@ -103,15 +102,12 @@
 </main>
 <script src="lib/three.min.js"></script>
 <script>
-  // opened from inside a .zip: Windows copies only this file to a temp folder, so nothing next to it is there
-  if (!window.THREE || /\.zip/i.test(decodeURIComponent(location.href))) {
+  // three.js did not load (lib/three.min.js missing from the repo, or a deploy in progress)
+  if (!window.THREE) {
     window.PH_ZIPPED = true;
     document.body.innerHTML = '<div style="max-width:560px;margin:80px auto;font-size:16px;line-height:1.6">' +
-      '<h2>Tool đang được mở từ bên trong file .zip</h2>' +
-      '<p>Windows chỉ lấy tạm đúng file được mở, nên tool không chạy được và file sửa trong đó cũng không được đọc.</p>' +
-      '<ol><li>Đóng trang này.</li><li>Chuột phải vào file <b>PH-Art-Preview.zip</b>, chọn <b>Extract All…</b> (Giải nén).</li>' +
-      '<li>Vào thư mục vừa giải nén, nháy đúp <b>Start.bat</b>.</li></ol>' +
-      '<p>File màu / model phải sửa trong thư mục đã giải nén, không sửa trong file zip.</p></div>';
+      '<h2>Không tải được lib/three.min.js</h2>' +
+      '<p>Kiểm tra file <b>lib/three.min.js</b> đã được push lên repo, đợi GitHub Pages deploy xong rồi bấm <b>Ctrl + F5</b>.</p></div>';
   }
 </script>
 <script src="themes.js"></script>

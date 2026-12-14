@@ -6,7 +6,7 @@
 // vertex-coloured Lambert, the same ambient + sun light and the game's camera angle. The world and the run are a
 // simplified copy of the game's, for looking at the art - not the game's rules.
 /* global THREE */   // (lib/three.min.js, r128 as the game: a plain script, so the page also opens straight from the file)
-if (window.PH_ZIPPED) return;   // (opened from inside a .zip: index.html shows how to unzip it)
+if (window.PH_ZIPPED) return;   // (three.js did not load: index.html says so)
 
 // ---------------------------------------------------------------- settings (from the game where they matter)
 const COLS = 9;                      // the board's columns (game: worldGrid.columns), tile centres 0..8
@@ -158,25 +158,15 @@ function check(file) {
   return out;
 }
 
-// where the file list comes from: 'list' (Start.bat's server, made on each request) or 'list.json' (a web host:
-// a static file made by build-list.mjs / build-list.ps1 before deploying)
-let listUrl = null;
+// the file list: list.json, next to this page on GitHub Pages (made by build-list.mjs; the GitHub action
+// .github/workflows/list.yml makes it again on each push that changes assets/ or Mau-Map-San-Co/)
 async function fetchList() {
-  const urls = listUrl ? [listUrl] : ['list', 'list.json'];
-  let last = null;
-  for (const u of urls) {
-    try {
-      const r = await fetch(u, { cache: 'no-store' });
-      if (!r.ok) throw new Error(u + ': ' + r.status);
-      const list = await r.json();
-      if (!Array.isArray(list)) throw new Error(u + ': not a list');
-      listUrl = u;
-      return list;
-    } catch (e) { last = e; }
-  }
-  throw last;
+  const r = await fetch('list.json', { cache: 'no-store' });
+  if (!r.ok) throw new Error('list.json: ' + r.status);
+  const list = await r.json();
+  if (!Array.isArray(list)) throw new Error('list.json: not a list');
+  return list;
 }
-const isStatic = () => listUrl === 'list.json';
 
 async function readFromServer() {
   const list = await fetchList();
@@ -993,7 +983,7 @@ function refresh() {
   const warn = files.filter((f) => !f.problems.some((p) => p.level === 'bad') && f.problems.length).length;
   const colorBad = colorFiles.filter((f) => f.problems.some((p) => p.level === 'bad')).length;
   ui.status.textContent = `${files.length} file · ${bad} lỗi · ${warn} cần xem` + (colorBad ? ` · ${colorBad} file màu map lỗi` : '') +
-    (fromServer ? (isStatic() ? ' · bản web' : ' · tự cập nhật khi file đổi') : '');
+    (fromServer ? ' · tự cập nhật sau mỗi lần push' : '');
   applyLight();
   setTab(tab);
 }
@@ -1021,17 +1011,17 @@ async function load() {
   refresh();
 }
 
-// the files changed on disk (an export saved again): read them again (only through Start.bat's server)
+// the files changed on GitHub (a new push deployed): read them again
 // (on a web host: list.json checked now and then, so a new deploy shows without reloading the page)
 let lastCheck = 0;
 setInterval(async () => {
   if (!fromServer || loading) return;
-  if (isStatic() && Date.now() - lastCheck < 30000) return;
+  if (Date.now() - lastCheck < 30000) return;
   lastCheck = Date.now();
   try {
     const list = await fetchList();
     if (JSON.stringify(list) !== listStamp) load();
-  } catch (e) { /* the server was closed */ }
+  } catch (e) { /* offline, or a deploy in progress: the next check reads again */ }
 }, 1500);
 
 ui.reload.addEventListener('click', () => { if (fromServer) load(); else ui.pickInput.click(); });
