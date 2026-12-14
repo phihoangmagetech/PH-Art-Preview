@@ -192,6 +192,18 @@ Viết sai thì trang báo ngay: trong tab **Xem model**, file màu có chấm *
 
 ---
 
+## Đưa lên web (deploy)
+
+Trên web không có `server.ps1`, nên trang đọc danh sách file từ **`list.json`** (cùng nội dung với `/list` của server). Trang tự chọn: chạy bằng `Start.bat` thì dùng `/list`, trên web thì dùng `list.json`.
+
+- **Netlify / Vercel:** trỏ vào thư mục này là xong — `netlify.toml` / `vercel.json` đã đặt build command `node build-list.mjs`, thư mục publish là `.`.
+- **GitHub Pages:** push lên nhánh `main`, vào *Settings → Pages → Source: GitHub Actions*. Workflow `.github/workflows/pages.yml` tự tạo `list.json` rồi deploy.
+- **Host tĩnh bất kỳ (upload tay):** chạy `node build-list.mjs` (hoặc `build-list.ps1` nếu không có Node) **mỗi khi thêm/xoá file** trong `assets` hoặc `Mau-Map-San-Co`, rồi upload cả thư mục.
+
+Trên bản web, trang kiểm tra lại `list.json` khoảng 30 giây một lần, nên deploy bản mới thì trang đang mở tự cập nhật.
+
+---
+
 ## Gặp vấn đề?
 
 | Vấn đề | Cách xử lý |

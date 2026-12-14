@@ -158,8 +158,28 @@ function check(file) {
   return out;
 }
 
+// where the file list comes from: 'list' (Start.bat's server, made on each request) or 'list.json' (a web host:
+// a static file made by build-list.mjs / build-list.ps1 before deploying)
+let listUrl = null;
+async function fetchList() {
+  const urls = listUrl ? [listUrl] : ['list', 'list.json'];
+  let last = null;
+  for (const u of urls) {
+    try {
+      const r = await fetch(u, { cache: 'no-store' });
+      if (!r.ok) throw new Error(u + ': ' + r.status);
+      const list = await r.json();
+      if (!Array.isArray(list)) throw new Error(u + ': not a list');
+      listUrl = u;
+      return list;
+    } catch (e) { last = e; }
+  }
+  throw last;
+}
+const isStatic = () => listUrl === 'list.json';
+
 async function readFromServer() {
-  const list = await (await fetch('list', { cache: 'no-store' })).json();
+  const list = await fetchList();
   const out = await Promise.all(list.map(async ({ path, top }) => {
     const url = (top ? '' : 'assets/') + path.split('/').map(encodeURIComponent).join('/');
     let data = null, error = null;
@@ -973,7 +993,7 @@ function refresh() {
   const warn = files.filter((f) => !f.problems.some((p) => p.level === 'bad') && f.problems.length).length;
   const colorBad = colorFiles.filter((f) => f.problems.some((p) => p.level === 'bad')).length;
   ui.status.textContent = `${files.length} file · ${bad} lỗi · ${warn} cần xem` + (colorBad ? ` · ${colorBad} file màu map lỗi` : '') +
-    (fromServer ? ' · tự cập nhật khi file đổi' : '');
+    (fromServer ? (isStatic() ? ' · bản web' : ' · tự cập nhật khi file đổi') : '');
   applyLight();
   setTab(tab);
 }
@@ -1002,10 +1022,14 @@ async function load() {
 }
 
 // the files changed on disk (an export saved again): read them again (only through Start.bat's server)
+// (on a web host: list.json checked now and then, so a new deploy shows without reloading the page)
+let lastCheck = 0;
 setInterval(async () => {
   if (!fromServer || loading) return;
+  if (isStatic() && Date.now() - lastCheck < 30000) return;
+  lastCheck = Date.now();
   try {
-    const list = await (await fetch('list', { cache: 'no-store' })).json();
+    const list = await fetchList();
     if (JSON.stringify(list) !== listStamp) load();
   } catch (e) { /* the server was closed */ }
 }, 1500);

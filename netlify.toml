@@ -1,0 +1,8 @@
+[build]
+  command = "node build-list.mjs"
+  publish = "."
+
+[[headers]]
+  for = "/*.json"
+  [headers.values]
+    Cache-Control = "no-cache"
